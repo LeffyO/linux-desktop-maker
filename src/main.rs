@@ -1,7 +1,7 @@
 use std::{env, fs, path::PathBuf};
 
 use crossterm::event::{Event, read, KeyCode};
-use ratatui::{DefaultTerminal, Frame, layout::{Constraint, Layout, Rect}, style::{Color, Style, Stylize}, text::{Line, Span}, widgets::{Block, List, ListItem, ListState, Paragraph}};
+use ratatui::{DefaultTerminal, Frame, layout::{Alignment, Constraint, Layout, Rect}, style::{Color, Style, Stylize}, text::{Line, Span}, widgets::{Block, BorderType, List, ListItem, ListState, Paragraph}};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -180,20 +180,20 @@ fn frames(frame: &mut Frame, selection: usize, fopen: bool, picopen: bool, mut f
         Constraint::Length(2),
         Constraint::Length(2),
         Constraint::Length(2),
-        Constraint::Length(2)
+        Constraint::Percentage(100)
     ]).areas(frame.area());
 
     let [targetfile, filepath] = Layout::horizontal([
-        Constraint::Length(20),
-        Constraint::Length(50)
+        Constraint::Percentage(50),
+        Constraint::Percentage(50)
     ]).areas(layout0); 
     let [name, names] = Layout::horizontal([
-        Constraint::Length(20),
-        Constraint::Length(50)
+        Constraint::Percentage(50),
+        Constraint::Percentage(50)
     ]).areas(layout1); 
     let [targetpicture, picturepath] = Layout::horizontal([
-        Constraint::Length(20),
-        Constraint::Length(50)
+        Constraint::Percentage(50),
+        Constraint::Percentage(50)
     ]).areas(layout2); 
 
     frame.render_widget(Block::new().title(Span::styled("Target File", Style::new().bg(if selection == 0 { Color::Gray } else { Color::Reset }))), targetfile);
@@ -206,16 +206,30 @@ fn frames(frame: &mut Frame, selection: usize, fopen: bool, picopen: bool, mut f
     frame.render_widget(Block::new().title(Span::styled(picpath.as_str(), Style::new().bg(Color::LightCyan))), picturepath);
     
     frame.render_widget(Block::new().title(Span::styled("Done", Style::new().bg(if selection == 3 { Color::Gray } else { Color::Reset }))), layout3);
-    frame.render_widget("press 'q' to quit", layout4);
+    frame.render_widget(Block::new().title("press 'q' to quit | ▲ / ▼ | ◀ / ▶ | Enter").title_alignment(Alignment::Center), layout4);
     
     
     
     let allffile: Vec<ListItem> = files.iter().map(|f| ListItem::new(f.as_str())).collect();
     let allpic: Vec<ListItem> = picfiles.iter().map(|f| ListItem::new(f.as_str())).collect();
     
-    let listfile = List::new(allffile).block(Block::bordered().title(Line::from("file choose").centered())).highlight_style(Style::new().reversed());
-    let piclistfile = List::new(allpic).block(Block::bordered().title(Line::from("picture choose").centered())).highlight_style(Style::new().reversed());
-    
+    let listfile = List::new(allffile)
+        .block(Block::bordered()
+        .border_type(BorderType::Rounded)
+        .title(Line::from("file choose").centered())
+        .title_bottom(Line::from("▲ / ▼").left_aligned())
+        .title_bottom(Line::from("Enter").centered())
+        .title_bottom(Line::from("◀ / ▶").right_aligned()))
+        .highlight_style(Style::new().reversed());
+    let piclistfile = List::new(allpic)
+        .block(Block::bordered()
+        .border_type(BorderType::Rounded)
+        .title(Line::from("picture choose").centered())
+        .title_bottom(Line::from("▲ / ▼").left_aligned())
+        .title_bottom(Line::from("Enter").centered())
+        .title_bottom(Line::from("◀ / ▶").right_aligned()))
+        .highlight_style(Style::new().reversed());
+
     let areafile = Rect::new(20, 0, 35, 10);
     
     if selection == 0 && fopen {
