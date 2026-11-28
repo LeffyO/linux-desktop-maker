@@ -1,4 +1,4 @@
-use std::{fs, path::PathBuf};
+use std::{env, fs, path::PathBuf};
 
 use crossterm::event::{Event, read, KeyCode};
 use ratatui::{DefaultTerminal, Frame, layout::{Constraint, Layout, Rect}, style::{Color, Style, Stylize}, text::{Line, Span}, widgets::{Block, List, ListItem, ListState, Paragraph}};
@@ -23,17 +23,14 @@ fn read_folder(path: &PathBuf) -> Vec<String> {
 }
 
 fn create_file(fpath: &String, inputname: &String, picpath: &String) -> Result<()> {
+    let user = env::var("USER")?;
     let content = format!(
-        "[Desktop Entry]\n
-        Name={}\n
-        Exec={}\n
-        Icon={}\n
-        Type=Application\n",
+        "[Desktop Entry]\nName={}\nExec={}\nIcon={}\nType=Application\n",
         inputname,
         fpath,
         picpath
     );
-    let desktop_file_path = format!("{}.desktop", inputname);
+    let desktop_file_path = format!("/home/{}/.local/share/applications/{}.desktop", user, inputname);
     fs::write(desktop_file_path, content)?;
     Ok(())
 }
@@ -177,6 +174,7 @@ fn apps(terminal: &mut DefaultTerminal) -> Result<()> {
 }
 
 fn frames(frame: &mut Frame, selection: usize, fopen: bool, picopen: bool, mut fselect: ListState, mut picselect: ListState, files: &Vec<String>, fpath: &String, picfiles: &Vec<String>, picpath: &String, inputname: String, namespan: String, inopen: bool) {
+    
     let [layout0, layout1, layout2, layout3, layout4] = Layout::vertical([
         Constraint::Length(2),
         Constraint::Length(2),
