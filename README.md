@@ -1,2 +1,3 @@
 # linux-desktop-maker
-makes desktop file for linux
+A simple Rust program that makes desktop files for Linux
+
